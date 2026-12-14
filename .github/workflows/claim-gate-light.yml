@@ -8,6 +8,13 @@ name: claim-gate-light
 # public, so an unpublished bundle pushed here would leak the topic.
 
 on:
+  # push trigger only registers the workflow on this non-default branch;
+  # the job itself runs solely on workflow_dispatch (see job if).
+  push:
+    branches: [ci/lean-preflight]
+    paths:
+      - ".github/workflows/claim-gate-light.yml"
+      - "ci/gate/**"
   workflow_dispatch:
     inputs:
       bundle:
@@ -36,6 +43,7 @@ concurrency:
 
 jobs:
   light-gate:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
